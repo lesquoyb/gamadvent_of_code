@@ -4,14 +4,13 @@
 * Tags: 
 */
 
-model day31
+model day3
 
 global {
 	text_file map_input <- text_file("../includes/day3.txt");
-	matrix<bool> trees <- matrix(map_input.contents collect (line: (line as list) collect (each = '#')));
-	
 	init {
 		// converting the input into a matrix so we have coordinate => boolean, where true means the presence of a tree
+		matrix<bool> trees <- matrix(map_input.contents collect (line: (line as list) collect (each = '#')));
 		int h <- trees.rows - 1;
 		int w <- trees.columns - 1;
 		int max_dim <- min(h, w);
@@ -20,15 +19,12 @@ global {
 			range(w-1) accumulate (col:
 			range(h-1) accumulate (line:
 				length(range(1, min(max_dim, min(w - col, h - line )))
-					where (d: isSquareCorner(col, line, d))
+					where (d: 		trees[col,line] 	and trees[col + d,line] 
+								and trees[col,line + d] and trees[col + d,line+d]
+					)
 				)
 			)
 		));
-	}
-	bool isSquareCorner(int c, int l, int dim){
-		return 	trees[c,l] 	and trees[c + dim,l] 
-			and trees[c,l + dim] and trees[c + dim,l+dim];
-		
 	}
 }
 
